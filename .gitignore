@@ -1,0 +1,11 @@
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+backend/.venv/
+backend/.env
+backend/__pycache__/
+backend/tests/__pycache__/
+backend/data/
+.pytest_cache/
+*.py[cod]
