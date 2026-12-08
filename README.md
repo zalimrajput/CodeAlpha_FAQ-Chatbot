@@ -69,8 +69,14 @@ Available settings:
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `FAQ_SIMILARITY_THRESHOLD` | `0.2` | Minimum cosine similarity required to return an FAQ answer; must be between `0` and `1`. |
+| `FAQ_SIMILARITY_THRESHOLD` | `0.3` | Minimum cosine similarity required to return an FAQ answer; must be between `0` and `1`. |
 | `CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated frontend origins allowed by the API. |
+
+### Threshold selection
+
+The default threshold is `0.3`, selected as a more selective starting point after checking the current 642-row FAQ dataset with three stored-question queries, three hand-written paraphrases, and five unrelated or near-topic questions. All three paraphrases matched their intended FAQ (scores: `0.3445`, `0.3393`, and `0.3062`), while all five negative examples fell below `0.3`; one near-topic negative scored `0.2711` and would have been accepted at `0.2`. A trial threshold of `0.85` rejected all three paraphrases, so it was too strict for this sample.
+
+This is a small, manually selected smoke test, not a representative held-out evaluation or a guarantee of relevance. Cosine similarity is a ranking score, not a confidence percentage. Expand the labeled test set with real original questions, paraphrases, and hard negatives before choosing a production threshold; tune the value in `backend/.env` for your data.
 
 ### Install frontend dependencies
 

@@ -12,7 +12,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 
 FAQ_DATASET_PATH: Final[Path] = Path(__file__).resolve().parent / "data" / "faq_dataset.csv"
-DEFAULT_SIMILARITY_THRESHOLD: Final[float] = 0.2
+DEFAULT_SIMILARITY_THRESHOLD: Final[float] = 0.3
 STOP_WORDS: Final[frozenset[str]] = frozenset(
     {
         "a", "an", "and", "are", "as", "at", "be", "because", "been", "being",

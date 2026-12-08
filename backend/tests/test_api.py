@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import main
-from faq import FAQMatcher
+from faq import FAQ_DATASET_PATH, FAQMatcher
 from preprocess_dataset import clean_faq_frame
 
 
@@ -77,9 +77,33 @@ def test_chat_returns_matching_faq(client: TestClient) -> None:
     assert response.status_code == 200
     payload = response.json()
     assert payload["matched"] is True
-    assert payload["similarity"] >= 0.2
+    assert payload["similarity"] >= 0.3
     assert payload["matched_question"].startswith("Can pets catch the cold?")
     assert payload["answer"].startswith("Yes they can.")
+
+
+def test_default_threshold_matches_paraphrases_and_rejects_unrelated_questions() -> None:
+    frame = pd.read_csv(FAQ_DATASET_PATH, dtype=str, keep_default_na=False)
+    matcher = FAQMatcher(frame["Question"].tolist(), frame["Answer"].tolist())
+
+    original = matcher.find_answer("Can pets catch the cold?")
+    assert original.matched is True
+    assert original.matched_question is not None
+    assert original.matched_question.startswith("Can pets catch the cold?")
+
+    paraphrases = [
+        ("Can pets catch human colds?", "Can pets catch the cold?"),
+        ("How do bats tolerate their coronaviruses?", "How do bats survive their own coronaviruses?"),
+        ("Will an air purifier protect me from viruses?", "Air purifier agains bacteria and viruses?"),
+    ]
+    for query, expected_question in paraphrases:
+        result = matcher.find_answer(query)
+        assert result.matched is True
+        assert result.matched_question is not None
+        assert result.matched_question.startswith(expected_question)
+
+    assert matcher.find_answer("Can antibiotics cure a bacterial ear infection?").matched is False
+    assert matcher.find_answer("What is the capital of France?").matched is False
 
 
 def test_chat_rejects_unrelated_questions_and_blank_input(client: TestClient) -> None:
