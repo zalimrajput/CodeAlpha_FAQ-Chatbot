@@ -34,7 +34,7 @@ frontend/
   package.json
 ```
 
-The CSV files under `backend/data/` are local data files and are excluded from Git. Before running the backend, make sure `backend/data/faq_dataset.csv` is available. To generate it, provide the source file at `backend/data/community.csv` and run the preprocessing command below.
+Both CSVs under `backend/data/` are committed to Git, so the backend can run without regenerating them. If you modify `community.csv`, rerun `python preprocess_dataset.py` to regenerate `faq_dataset.csv`.
 
 ## Setup
 
@@ -55,7 +55,7 @@ If `faq_dataset.csv` is not already available, put the source dataset at `backen
 python preprocess_dataset.py
 ```
 
-The preprocessing script keeps rows with accepted or reasonable answers, removes HTML and incomplete or duplicate entries, and writes `faq_dataset.csv` with `Question` and `Answer` columns.
+The preprocessing script keeps rows whose `answer_type` is `accepted` or `reasonable` and whose `source` is non-empty, then strips HTML from each field, drops rows with empty title/question/answer, and removes duplicate questions. It writes `faq_dataset.csv` with `Question` (title + question body) and `Answer` (the original answer) columns.
 
 ### Configure the backend (optional)
 
